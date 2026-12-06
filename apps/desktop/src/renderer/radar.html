@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orbit Task Radar</title>
+    <style>
+      :root {
+        --bg: rgba(24, 24, 28, 0.46);
+        --border: rgba(255, 255, 255, 0.16);
+        --text: #ededf2;
+        --muted: rgba(237, 237, 242, 0.55);
+        --high: #f59e0b;
+        --med: #6366f1;
+        --low: #2dd4bf;
+        --danger: #ef4444;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { background: transparent; overflow: hidden; height: 100%; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        font-size: 12.5px;
+        color: var(--text);
+        -webkit-user-select: none;
+        user-select: none;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+      #card {
+        position: relative;
+        /* A soft top sheen layered over the glass tint. The closest a
+           non-macOS Chromium can get to real vibrancy. */
+        background:
+          linear-gradient(165deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 46%),
+          var(--bg);
+        backdrop-filter: blur(38px) saturate(200%);
+        -webkit-backdrop-filter: blur(38px) saturate(200%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow:
+          0 18px 44px -14px rgba(0, 0, 0, 0.6),
+          inset 0 1px 0 rgba(255, 255, 255, 0.28),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        height: 100vh;
+        width: 100vw;
+      }
+
+      /* Discrete swap between states. A quick scale+fade in, no exit
+         animation needed since the window itself resizes on state change. */
+      .view { display: none; height: 100%; }
+      .view[data-active="true"] { display: flex; animation: radar-in 200ms cubic-bezier(0.16,1,0.3,1) both; }
+      @keyframes radar-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+
+      /* ── Ambient ── */
+      #view-ambient { align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+      #ambient-dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--med); box-shadow: 0 0 8px var(--med);
+        animation: radar-breathe 2.6s ease-in-out infinite;
+      }
+      @keyframes radar-breathe { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+      #ambient-count { font-size: 12px; font-weight: 600; color: var(--text); }
+
+      /* ── List (hover-expanded compact task list) ── */
+      #view-list { flex-direction: column; }
+      #handle {
+        -webkit-app-region: drag;
+        padding: 9px 12px;
+        font-weight: 600;
+        font-size: 11px;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: var(--muted);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      #list { -webkit-app-region: no-drag; overflow-y: auto; flex: 1; }
+      .row {
+        display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04); transition: opacity 300ms ease, transform 300ms ease;
+      }
+      .row:last-child { border-bottom: none; }
+      .row.completing { opacity: 0; transform: scale(0.92); }
+      .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; box-shadow: 0 0 7px currentColor; }
+      .dot.high { background: var(--high); color: var(--high); }
+      .dot.medium { background: var(--med); color: var(--med); }
+      .dot.low { background: var(--low); color: var(--low); }
+      .title { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+      .due { flex-shrink: 0; white-space: nowrap; margin-top: 1px; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 11px; }
+      .due.overdue { color: #f3a8a8; }
+      /* User resize grip (bottom-right of the list view) */
+      #grip {
+        position: absolute; right: 2px; bottom: 2px; width: 18px; height: 18px; z-index: 5;
+        cursor: nwse-resize; -webkit-app-region: no-drag; opacity: 0.45; transition: opacity 150ms ease;
+        background:
+          linear-gradient(135deg, transparent 0 52%, rgba(255,255,255,0.7) 52% 58%, transparent 58% 70%,
+            rgba(255,255,255,0.7) 70% 76%, transparent 76% 88%, rgba(255,255,255,0.7) 88% 94%, transparent 94%);
+        border-bottom-right-radius: 12px;
+      }
+      #grip:hover, #grip.drag { opacity: 1; }
+      #view-list { position: relative; }
+      .check {
+        width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0; margin-top: 1px; cursor: pointer;
+        border: 1.5px solid rgba(255, 255, 255, 0.38); background: transparent; color: transparent;
+        display: flex; align-items: center; justify-content: center; padding: 0;
+        transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+      }
+      .check svg { width: 9px; height: 9px; }
+      .check:hover { border-color: var(--low); color: var(--low); background: rgba(45, 212, 191, 0.14); transform: scale(1.1); }
+      .check.done { background: var(--low); border-color: var(--low); color: #06231f; }
+      #list-empty { padding: 16px 12px; color: var(--muted); text-align: center; }
+
+      /* ── Alert (deadline approaching / overdue) ── */
+      #view-alert { flex-direction: column; padding: 13px 14px; gap: 8px; -webkit-app-region: drag; }
+      .alert-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #f3a8a8; }
+      .alert-title { font-size: 14.5px; font-weight: 680; line-height: 1.3; }
+      .alert-actions { display: flex; gap: 6px; margin-top: auto; -webkit-app-region: no-drag; }
+      .alert-actions button {
+        flex: 1; font-family: inherit; font-size: 11.5px; font-weight: 600;
+        padding: 7px; border-radius: 8px; border: 1px solid var(--border); cursor: pointer;
+        background: rgba(255, 255, 255, 0.06); color: var(--text);
+      }
+      .alert-actions button.primary { background: linear-gradient(180deg, #7174f6, #5a5df0); border-color: transparent; color: #fff; }
+      #view-alert.completing { animation: radar-complete 380ms ease forwards; }
+      @keyframes radar-complete { to { opacity: 0; transform: scale(0.9); } }
+
+      /* ── Focus (Focus Mode running) ── */
+      #view-focus { align-items: center; justify-content: center; gap: 8px; -webkit-app-region: drag; }
+      #focus-emoji { font-size: 15px; }
+      #focus-time { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    </style>
+  </head>
+  <body>
+    <div id="card">
+      <div class="view" id="view-ambient" data-active="true">
+        <div id="ambient-dot"></div>
+        <div id="ambient-count">0</div>
+      </div>
+
+      <div class="view" id="view-list">
+        <div id="handle"><span>Tasks</span></div>
+        <div id="list"><div id="list-empty">No open tasks</div></div>
+        <div id="grip" title="Drag to resize"></div>
+      </div>
+
+      <div class="view" id="view-alert">
+        <div class="alert-label" id="alert-label">Deadline approaching</div>
+        <div class="alert-title" id="alert-title"></div>
+        <div class="alert-actions">
+          <button class="primary" id="alert-focus">Start Focus</button>
+          <button id="alert-snooze">Snooze</button>
+          <button id="alert-done">Done</button>
+        </div>
+      </div>
+
+      <div class="view" id="view-focus">
+        <span id="focus-emoji">🎯</span>
+        <span id="focus-time">--:--</span>
+      </div>
+    </div>
+
+    <script>
+      const API = 'http://localhost:8765'
+      // User-chosen list size, kept across launches. Width is exact; height is a
+      // maximum. The box shrinks to fit fewer tasks and scrolls past it.
+      const PREF_KEY = 'orbit.radar.listSize'
+      const LIMITS = { minW: 220, maxW: 640, minH: 110, maxH: 760, defW: 260, defH: 440 }
+      let prefs = { width: LIMITS.defW, maxHeight: LIMITS.defH }
+      try {
+        const saved = JSON.parse(localStorage.getItem(PREF_KEY) || 'null')
+        if (saved) prefs = {
+          width: Math.max(LIMITS.minW, Math.min(LIMITS.maxW, saved.width | 0 || LIMITS.defW)),
+          maxHeight: Math.max(LIMITS.minH, Math.min(LIMITS.maxH, saved.maxHeight | 0 || LIMITS.defH)),
+        }
+      } catch (e) { /* use defaults */ }
+      const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)) } catch (e) {} }
+      let resizingList = false
+      const SIZES = {
+        ambient: { width: 92, height: 32 },
+        list:    { width: prefs.width, height: 220 },
+        alert:   { width: 300, height: 150 },
+        focus:   { width: 180, height: 40 },
+      }
+
+      // null (not 'ambient') so the very first setView() call always resizes
+      // the window to match, even if the resolved state happens to be ambient.
+      let currentView = null
+      let hovering = false
+      let hoverTimer = null
+      let alertTask = null
+      let focusStatus = null
+      let focusTickTimer = null
+      let lastTasks = []
+      // A window resize can itself fire a synthetic mouseleave (cursor was
+      // over the old bounds, now outside the shrunk ones) or mouseenter -
+      // ignore hover events for a brief window right after resizing so a
+      // stationary cursor can't bounce the state back and forth.
+      let resizeGraceUntil = 0
+
+      function setView(name) {
+        if (name === currentView) return
+        currentView = name
+        document.querySelectorAll('.view').forEach((el) => el.dataset.active = String(el.id === 'view-' + name))
+        const size = SIZES[name]
+        window.radarBridge.resize(size.width, size.height)
+        resizeGraceUntil = Date.now() + 320
+      }
+
+      function dueLabel(t) {
+        if (t.due_at == null) return { text: '-', overdue: false }
+        const diff = t.due_at - (Date.now() / 1000)
+        const mins = Math.round(Math.abs(diff) / 60)
+        const label = mins < 60 ? `${mins}m` : mins < 1440 ? `${Math.round(mins / 60)}h` : `${Math.round(mins / 1440)}d`
+        return { text: diff < 0 ? `${label} over` : label, overdue: diff < 0 }
+      }
+
+      function renderList() {
+        const list = document.getElementById('list')
+        if (!lastTasks.length) { list.innerHTML = '<div id="list-empty">No open tasks</div>'; return }
+        const more = lastTasks.length - 8
+        list.innerHTML = lastTasks.slice(0, 8).map((t) => {
+          const due = dueLabel(t)
+          const title = String(t.title || '').replace(/</g, '&lt;')
+          return `<div class="row" data-id="${t.id}">
+            <button class="check" data-id="${t.id}" title="Mark done" aria-label="Mark done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+            <div class="dot ${t.priority}"></div>
+            <div class="title">${title}</div>
+            <div class="due ${due.overdue ? 'overdue' : ''}">${due.text}</div>
+          </div>`
+        }).join('') + (more > 0 ? `<div id="list-empty">+${more} more</div>` : '')
+      }
+
+      // Grow/shrink the list window to fit wrapped titles (scrolls past the max).
+      function fitList() {
+        const rows = [...document.getElementById('list').children].reduce((n, el) => n + el.offsetHeight, 0)
+        const h = document.getElementById('handle').offsetHeight + rows + 4
+        if (resizingList) return
+        const target = Math.max(64, Math.min(prefs.maxHeight, Math.ceil(h)))
+        if (target === SIZES.list.height) return
+        SIZES.list.height = target
+        if (currentView === 'list') {
+          window.radarBridge.resize(SIZES.list.width, target)
+          resizeGraceUntil = Date.now() + 320
+        }
+      }
+
+      function renderAlert() {
+        if (!alertTask) return
+        const due = dueLabel(alertTask)
+        document.getElementById('alert-label').textContent = due.overdue ? 'Overdue' : 'Deadline approaching'
+        document.getElementById('alert-title').textContent = alertTask.title
+      }
+
+      function renderFocus() {
+        if (!focusStatus || focusStatus.seconds_remaining == null) return
+        const s = focusStatus.seconds_remaining
+        const m = Math.floor(s / 60), ss = s % 60
+        document.getElementById('focus-time').textContent = `${m}:${String(ss).padStart(2, '0')}`
+        document.getElementById('focus-emoji').textContent = focusStatus.state === 'break' ? '☕' : '🎯'
+      }
+
+      // ── State resolution. Decides which view should be showing right now ──
+      function resolveView() {
+        if (focusStatus && focusStatus.active) return 'focus'
+        if (alertTask) return 'alert'
+        if (hovering) return 'list'
+        return 'ambient'
+      }
+
+      function applyResolvedView() {
+        const target = resolveView()
+        if (target === 'list') renderList()
+        if (target === 'alert') renderAlert()
+        if (target === 'focus') renderFocus()
+        setView(target)
+        if (target === 'list') requestAnimationFrame(fitList)
+        document.getElementById('ambient-count').textContent = String(lastTasks.length)
+      }
+
+      // ── Polling ──────────────────────────────────────────────────────────────
+      async function refresh() {
+        try {
+          const [tasksRes, focusRes] = await Promise.all([
+            fetch(API + '/tasks/radar?limit=50'),
+            fetch(API + '/focus/status'),
+          ])
+          lastTasks = tasksRes.ok ? await tasksRes.json() : lastTasks
+          focusStatus = focusRes.ok ? await focusRes.json() : focusStatus
+
+          const urgent = lastTasks.find((t) => t.urgency === 'due_soon' || t.urgency === 'overdue')
+          alertTask = (focusStatus && focusStatus.active) ? null : (urgent || null)
+
+          applyResolvedView()
+
+          if (focusStatus && focusStatus.active && !focusTickTimer) {
+            focusTickTimer = setInterval(() => {
+              if (focusStatus && focusStatus.seconds_remaining > 0) {
+                focusStatus.seconds_remaining -= 1
+                renderFocus()
+              }
+            }, 1000)
+          } else if ((!focusStatus || !focusStatus.active) && focusTickTimer) {
+            clearInterval(focusTickTimer)
+            focusTickTimer = null
+          }
+        } catch (e) {
+          // Backend unreachable. Keep showing the last known state.
+        }
+      }
+
+      // ── Hover: ambient <-> list ──────────────────────────────────────────────
+      document.getElementById('view-ambient').addEventListener('mouseenter', () => {
+        if (Date.now() < resizeGraceUntil) return
+        hovering = true
+        clearTimeout(hoverTimer)
+        applyResolvedView()
+      })
+      document.getElementById('card').addEventListener('mouseleave', () => {
+        if (currentView !== 'list' || Date.now() < resizeGraceUntil) return
+        hoverTimer = setTimeout(() => { hovering = false; applyResolvedView() }, 400)
+      })
+      document.getElementById('card').addEventListener('mouseenter', () => clearTimeout(hoverTimer))
+
+      // Primary collapse trigger: the window losing OS focus (user clicked
+      // elsewhere) fires reliably regardless of exact cursor path, unlike
+      // DOM mouseleave on this window's drag-region setup. Immediate, no
+      // debounce. A focus change is already a deliberate "I'm done" signal.
+      window.radarBridge.onBlur(() => {
+        if (currentView !== 'list') return
+        clearTimeout(hoverTimer)
+        hovering = false
+        applyResolvedView()
+      })
+
+      // ── Mark done straight from the list ─────────────────────────────────────
+      document.getElementById('list').addEventListener('click', async (e) => {
+        const btn = e.target.closest('.check')
+        if (!btn || btn.classList.contains('done')) return
+        const row = btn.closest('.row')
+        btn.classList.add('done')
+        row.classList.add('completing')
+        try {
+          const r = await fetch(`${API}/tasks/${btn.dataset.id}/complete`, { method: 'POST' })
+          if (!r.ok) throw new Error(r.status)
+          lastTasks = lastTasks.filter((t) => String(t.id) !== btn.dataset.id)
+          setTimeout(() => { applyResolvedView(); refresh() }, 320)
+        } catch (err) {
+          btn.classList.remove('done'); row.classList.remove('completing')   // leave it open if it failed
+        }
+      })
+
+      // ── User resize: drag the bottom-right grip ──────────────────────────────
+      ;(function () {
+        const grip = document.getElementById('grip')
+        let start = null
+        grip.addEventListener('pointerdown', (e) => {
+          e.preventDefault()
+          grip.setPointerCapture(e.pointerId)
+          grip.classList.add('drag')
+          resizingList = true
+          clearTimeout(hoverTimer)
+          start = { x: e.screenX, y: e.screenY, w: window.innerWidth, h: window.innerHeight }
+        })
+        grip.addEventListener('pointermove', (e) => {
+          if (!start) return
+          const w = Math.max(LIMITS.minW, Math.min(LIMITS.maxW, start.w + e.screenX - start.x))
+          const h = Math.max(LIMITS.minH, Math.min(LIMITS.maxH, start.h + e.screenY - start.y))
+          prefs = { width: w, maxHeight: h }
+          SIZES.list.width = w; SIZES.list.height = h
+          resizeGraceUntil = Date.now() + 320
+          window.radarBridge.setSize(w, h)
+        })
+        const end = () => {
+          if (!start) return
+          start = null; resizingList = false
+          grip.classList.remove('drag')
+          savePrefs()
+          fitList()   // shrink back to the content if there are only a few tasks
+        }
+        grip.addEventListener('pointerup', end)
+        grip.addEventListener('pointercancel', end)
+      })()
+
+      // ── Alert actions ────────────────────────────────────────────────────────
+      async function resolveAlert(action) {
+        if (!alertTask) return
+        const id = alertTask.id
+        const view = document.getElementById('view-alert')
+        view.classList.add('completing')
+        try {
+          await fetch(`${API}/tasks/${id}/${action}`, { method: 'POST' })
+        } catch (e) { /* best effort */ }
+        setTimeout(() => {
+          view.classList.remove('completing')
+          alertTask = null
+          refresh()
+        }, 380)
+      }
+      document.getElementById('alert-focus').addEventListener('click', () => resolveAlert('start'))
+      document.getElementById('alert-snooze').addEventListener('click', () => resolveAlert('snooze'))
+      document.getElementById('alert-done').addEventListener('click', () => resolveAlert('complete'))
+
+      window.radarBridge.onRefresh(refresh)
+      refresh()
+      setInterval(refresh, 5000)
+    </script>
+  </body>
+</html>

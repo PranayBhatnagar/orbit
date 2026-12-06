@@ -1,0 +1,49 @@
+# ---------- Secrets: never commit ----------
+.env
+.env.*
+!.env.example
+service-account*.json
+**/credentials/
+*.pem
+*.key
+.claude/settings.local.json
+
+# ---------- Personal data: never commit ----------
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+**/backups/
+*.dump
+*.sql
+
+# ---------- Python ----------
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------- Node / Electron ----------
+node_modules/
+apps/desktop/out/
+apps/desktop/dist/
+*.asar
+*.AppImage
+*.deb
+
+# ---------- Logs and OS / editor files ----------
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ---------- Stray duplicates ----------
+apps/apps/
+
+# Scratch scripts with hardcoded AWS keys. Keep out of the repo.
+apps/aws_test*.py

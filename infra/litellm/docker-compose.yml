@@ -1,0 +1,20 @@
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm-database:main-stable
+    container_name: orbit-litellm
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4000:4000"          # localhost only
+    networks:
+      - orbit-net                      # reaches the notifi-postgres container directly
+    env_file: .env
+    environment:
+      VERTEX_CREDENTIALS_PATH: /creds/service-account.json
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ../../apps/backend/credentials/service-account.json:/creds/service-account.json:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+
+networks:
+  orbit-net:
+    external: true                     # create once: docker network create orbit-net

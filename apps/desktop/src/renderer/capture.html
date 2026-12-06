@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add to Orbit</title>
+    <style>
+      :root {
+        --bg: rgba(26, 26, 30, 0.5);
+        --border: rgba(255, 255, 255, 0.16);
+        --text: #ededf2;
+        --muted: rgba(237, 237, 242, 0.55);
+        --accent: #6366f1;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { background: transparent; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        font-size: 13px;
+        color: var(--text);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+      #card {
+        position: relative;
+        background:
+          linear-gradient(165deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 46%),
+          var(--bg);
+        backdrop-filter: blur(38px) saturate(200%);
+        -webkit-backdrop-filter: blur(38px) saturate(200%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow:
+          0 24px 60px -18px rgba(0, 0, 0, 0.65),
+          inset 0 1px 0 rgba(255, 255, 255, 0.28),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        padding: 16px;
+        max-height: 100vh;
+        overflow-y: auto;
+      }
+      #clarifications { display: none; margin-top: 10px; }
+      #clarifications .question {
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      #clarifications .options { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+      .mcq-btn {
+        flex: 0 1 auto;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .mcq-btn.picked { background: linear-gradient(180deg, #7174f6, #5a5df0); border-color: transparent; color: #fff; }
+      #text-wrap { position: relative; }
+      .spinner {
+        display: inline-block; width: 14px; height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.3); border-top-color: #fff;
+        border-radius: 50%; animation: cap-spin 0.7s linear infinite;
+      }
+      @keyframes cap-spin { to { transform: rotate(360deg); } }
+      #ai-loading { display: none; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+      textarea {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.16);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 9px 11px;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+        text-shadow: none;
+        resize: vertical;
+        min-height: 44px;
+      }
+      #header {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 10px;
+        -webkit-app-region: drag;
+      }
+      input, select {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.16);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 9px 11px;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13.5px;
+        outline: none;
+        text-shadow: none;
+      }
+      input:focus, select:focus { border-color: rgba(99, 102, 241, 0.6); }
+      #text-input { font-size: 14.5px; }
+      #preview { display: none; margin-top: 12px; }
+      #preview.show { display: block; }
+      .row { display: flex; gap: 8px; margin-top: 8px; }
+      .row > * { flex: 1; }
+      #source-note { font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+      #actions { display: flex; gap: 8px; margin-top: 12px; }
+      button {
+        flex: 1;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 9px;
+        border-radius: 9px;
+        border: 1px solid transparent;
+        cursor: pointer;
+      }
+      #add-btn { background: linear-gradient(180deg, #7174f6, #5a5df0); color: #fff; }
+      #cancel-btn { background: rgba(255, 255, 255, 0.06); color: var(--text); border-color: var(--border); }
+    </style>
+  </head>
+  <body>
+    <div id="card">
+      <div id="header">+ Add to Orbit</div>
+      <div id="text-wrap">
+        <input id="text-input" placeholder="Fix the bug by 4pm tomorrow, high priority…" autofocus />
+        <div id="ai-loading"><span class="spinner"></span></div>
+      </div>
+      <div id="preview">
+        <div id="clarifications"></div>
+        <input id="p-title" placeholder="Title" />
+        <textarea id="p-notes" placeholder="Notes (optional)" style="margin-top:8px"></textarea>
+        <div class="row" style="margin-top:8px">
+          <input id="p-due" type="datetime-local" />
+          <select id="p-priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input id="p-estimate" type="number" min="1" placeholder="Estimated minutes (optional)" />
+          <select id="p-project-select" onchange="onProjectSelectChange('p-project-select','p-project')"></select>
+        </div>
+        <input id="p-project" placeholder="New project name" style="display:none;margin-top:8px" />
+        <div id="source-note"></div>
+      </div>
+      <div id="actions" style="display:none">
+        <button id="cancel-btn">Cancel</button>
+        <button id="add-btn">Add Task</button>
+      </div>
+    </div>
+    <!-- voice typing (mic button): shared with the dashboard, served by the backend this window already depends on -->
+    <script src="http://localhost:8765/ui/static/voice.js"></script>
+    <script>
+      const API = 'http://localhost:8765'
+      const textInput = document.getElementById('text-input')
+      if (window.Voice) Voice.attach(textInput, { overlay: true })   // speak the task; it is typed into the box
+      const preview = document.getElementById('preview')
+      const actions = document.getElementById('actions')
+      let parseTimer = null
+
+      function toLocalInputValue(epochSeconds) {
+        const d = new Date(epochSeconds * 1000)
+        d.setSeconds(0, 0)
+        const tzOffsetMs = d.getTimezoneOffset() * 60000
+        return new Date(d.getTime() - tzOffsetMs).toISOString().slice(0, 16)
+      }
+
+      const FIELD_TARGETS = { due_at: 'p-due', priority: 'p-priority', estimated_minutes: 'p-estimate' }
+
+      function renderClarifications(clarifications) {
+        const el = document.getElementById('clarifications')
+        if (!clarifications.length) { el.style.display = 'none'; el.innerHTML = ''; return }
+        el.style.display = 'block'
+        el.innerHTML = clarifications.map((c) => {
+          const opts = c.options.map((opt) => {
+            const val = opt.value === null || opt.value === undefined ? '' : String(opt.value)
+            const label = String(opt.label).replace(/</g, '&lt;')
+            return `<button type="button" class="mcq-btn" data-target="${FIELD_TARGETS[c.field] || ''}" data-value="${val}">${label}</button>`
+          }).join('')
+          return `<div class="question">❓ ${String(c.question).replace(/</g, '&lt;')}</div><div class="options">${opts}</div>`
+        }).join('')
+        el.querySelectorAll('.mcq-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.dataset.target)
+            if (target) {
+              const v = btn.dataset.value
+              target.value = target.id === 'p-due' ? (v ? toLocalInputValue(parseFloat(v)) : '') : (v || (target.tagName === 'SELECT' ? 'medium' : ''))
+            }
+            btn.parentElement.querySelectorAll('.mcq-btn').forEach((b) => b.classList.remove('picked'))
+            btn.classList.add('picked')
+          })
+        })
+      }
+
+      // The same /projects endpoint the dashboard's Projects tab uses. Watched
+      // Git repos plus any task-only project names. So this picker's options
+      // are always in sync with what that tab shows, including repos with no
+      // tasks tagged yet.
+      let knownProjects = []
+
+      async function loadProjectOptions() {
+        try {
+          const res = await fetch(API + '/projects')
+          const projects = await res.json()
+          knownProjects = projects.map((p) => p.name)
+          const esc = (s) => String(s).replace(/"/g, '&quot;').replace(/</g, '&lt;')
+          const sel = document.getElementById('p-project-select')
+          const keep = sel.value && sel.value !== '__new__' ? sel.value : ''
+          sel.innerHTML = '<option value="">No project</option>' +
+            knownProjects.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('') +
+            '<option value="__new__">+ New project…</option>'
+          if (keep && knownProjects.includes(keep)) sel.value = keep
+        } catch (e) { /* picker just stays as-is */ }
+      }
+      loadProjectOptions()
+
+      function onProjectSelectChange(selectId, inputId) {
+        const select = document.getElementById(selectId)
+        const input = document.getElementById(inputId)
+        if (select.value === '__new__') {
+          input.style.display = 'block'
+          input.value = ''
+          input.focus()
+        } else {
+          input.style.display = 'none'
+          input.value = select.value
+        }
+      }
+
+      const PROJECT_MATCH_STOPWORDS = new Set(['project', 'projects', 'task', 'tasks', 'the', 'app', 'repo', 'repository', 'application', 'system'])
+      function projectWords(s) {
+        return s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !PROJECT_MATCH_STOPWORDS.has(w))
+      }
+      function matchKnownProject(suggested) {
+        if (!suggested) return null
+        const s = suggested.trim().toLowerCase()
+        if (!s) return null
+        let hit = knownProjects.find((n) => n.toLowerCase() === s)
+        if (hit) return hit
+        hit = knownProjects.find((n) => n.toLowerCase().includes(s) || s.includes(n.toLowerCase()))
+        if (hit) return hit
+        const sWords = projectWords(s)
+        if (!sWords.length) return null
+        hit = knownProjects.find((n) => projectWords(n).some((w) => sWords.includes(w)))
+        return hit || null
+      }
+
+      function applyProjectSuggestion(suggested) {
+        const select = document.getElementById('p-project-select')
+        const input = document.getElementById('p-project')
+        const matched = matchKnownProject(suggested)
+        if (matched) {
+          select.value = matched
+          input.style.display = 'none'
+          input.value = matched
+        } else if (suggested) {
+          select.value = '__new__'
+          input.style.display = 'block'
+          input.value = suggested
+        } else {
+          select.value = ''
+          input.style.display = 'none'
+          input.value = ''
+        }
+      }
+
+      function setAiLoading(loading) {
+        document.getElementById('ai-loading').style.display = loading ? 'block' : 'none'
+      }
+
+      async function runParse() {
+        const text = textInput.value.trim()
+        if (!text) {
+          preview.classList.remove('show')
+          actions.style.display = 'none'
+          renderClarifications([])
+          return
+        }
+        setAiLoading(true)
+        try {
+          await loadProjectOptions()   // keep knownProjects fresh before matching against it
+          const res = await fetch(API + '/tasks/parse', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text })
+          })
+          const { interpreted, source } = await res.json()
+          document.getElementById('p-title').value = interpreted.title || text
+          document.getElementById('p-notes').value = interpreted.notes || ''
+          document.getElementById('p-due').value = interpreted.due_at ? toLocalInputValue(interpreted.due_at) : ''
+          document.getElementById('p-priority').value = interpreted.priority || 'medium'
+          document.getElementById('p-estimate').value = interpreted.estimated_minutes || ''
+          applyProjectSuggestion(interpreted.project)
+          document.getElementById('source-note').textContent =
+            source === 'vertex_ai' ? '✨ Interpreted with AI. Review before adding' : 'Interpreted: review before adding'
+          renderClarifications(interpreted.clarifications || [])
+          preview.classList.add('show')
+          actions.style.display = 'flex'
+        } catch (e) {
+          // Backend unreachable. Fall back to a bare manual entry.
+          document.getElementById('p-title').value = text
+          renderClarifications([])
+          preview.classList.add('show')
+          actions.style.display = 'flex'
+        } finally {
+          setAiLoading(false)
+        }
+      }
+
+      textInput.addEventListener('input', () => {
+        clearTimeout(parseTimer)
+        parseTimer = setTimeout(runParse, 700)
+      })
+      textInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { clearTimeout(parseTimer); runParse() }
+        if (e.key === 'Escape') window.captureBridge.close()
+      })
+
+      document.getElementById('cancel-btn').addEventListener('click', () => window.captureBridge.close())
+
+      document.getElementById('add-btn').addEventListener('click', async () => {
+        const title = document.getElementById('p-title').value.trim()
+        if (!title) return
+        const dueStr = document.getElementById('p-due').value
+        const estimate = document.getElementById('p-estimate').value
+        try {
+          await fetch(API + '/tasks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              title,
+              notes: document.getElementById('p-notes').value,
+              priority: document.getElementById('p-priority').value,
+              due_at: dueStr ? new Date(dueStr).getTime() / 1000 : null,
+              estimated_minutes: estimate ? parseInt(estimate, 10) : null,
+              project: document.getElementById('p-project').value || null
+            })
+          })
+          window.captureBridge.taskCreated()
+        } catch (e) {
+          // Nothing more we can do from here. Leave the window open so the user can retry.
+        }
+        window.captureBridge.close()
+      })
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') window.captureBridge.close()
+      })
+    </script>
+  </body>
+</html>
