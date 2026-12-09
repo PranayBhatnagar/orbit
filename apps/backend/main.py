@@ -39,6 +39,8 @@ from routers.timesheet import router as timesheet_router
 from routers.voice import router as voice_router
 from routers.llm_usage import router as llm_usage_router
 from routers.upskill import router as upskill_router
+from routers.md2pdf import router as md2pdf_router
+from routers.tools import pr as pr_review_router, mt as meetings_router, ar as api_runner_router
 
 logger = logging.getLogger(__name__)
 
@@ -104,6 +106,8 @@ async def lifespan(_: FastAPI):
     task_notifier.stop()
     mode_service.stop()
     await history_store.close()
+    from services.md2pdf_service import pdf_renderer
+    await pdf_renderer.close()
     for t in tasks:
         t.cancel()
         try:
@@ -138,6 +142,10 @@ app.include_router(voice_router)
 app.include_router(llm_usage_router)
 app.include_router(nba_router)
 app.include_router(upskill_router)
+app.include_router(md2pdf_router)
+app.include_router(pr_review_router)
+app.include_router(meetings_router)
+app.include_router(api_runner_router)
 app.include_router(dev_router)
 
 
@@ -154,18 +162,32 @@ def ui():
     return FileResponse(_UI_PATH)
 
 
-# Upskill section assets (kept out of ui.html so the dashboard shell stays small).
+# Section assets (kept out of ui.html so the dashboard shell stays small).
 _STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
-_STATIC_FILES = {"upskill.js": "application/javascript", "upskill.css": "text/css", "voice.js": "application/javascript"}
+_STATIC_FILES = {
+    "upskill.js": "application/javascript", "upskill.css": "text/css", "voice.js": "application/javascript",
+    "md2pdf.js": "application/javascript", "md2pdf.css": "text/css", "md2pdf-doc.css": "text/css",
+    "tools.css": "text/css", "tools-common.js": "application/javascript", "pr-review.js": "application/javascript",
+    "meetings.js": "application/javascript", "api-runner.js": "application/javascript",
+}
+# Third-party libraries vendored under static/vendor (pinned versions, so cacheable).
+_VENDOR_DIR = os.path.realpath(os.path.join(_STATIC_DIR, "vendor"))
+_VENDOR_TYPES = {".js": "application/javascript", ".css": "text/css", ".woff2": "font/woff2"}
 
 
-@app.get("/ui/static/{name}", include_in_schema=False)
+@app.get("/ui/static/{name:path}", include_in_schema=False)
 def ui_static(name: str):
     from fastapi import HTTPException
-    if name not in _STATIC_FILES:
-        raise HTTPException(404)
-    return FileResponse(os.path.join(_STATIC_DIR, name), media_type=_STATIC_FILES[name],
-                        headers={"Cache-Control": "no-cache"})
+    if name in _STATIC_FILES:
+        return FileResponse(os.path.join(_STATIC_DIR, name), media_type=_STATIC_FILES[name],
+                            headers={"Cache-Control": "no-cache"})
+    if name.startswith("vendor/"):
+        path = os.path.realpath(os.path.join(_STATIC_DIR, name))
+        ext = os.path.splitext(path)[1]
+        if path.startswith(_VENDOR_DIR + os.sep) and ext in _VENDOR_TYPES and os.path.isfile(path):
+            return FileResponse(path, media_type=_VENDOR_TYPES[ext],
+                                headers={"Cache-Control": "public, max-age=604800"})
+    raise HTTPException(404)
 
 
 # ── Legacy dev UI (kept for backwards compat) ─────────────────────────────────

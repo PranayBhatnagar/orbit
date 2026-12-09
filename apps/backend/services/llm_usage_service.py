@@ -17,6 +17,8 @@ FEATURE_LABELS = {
     "project-autofill": "Project auto-fill",
     "timesheet": "Timesheet content",
     "voice": "Voice typing",
+    "pr-review": "PR reviewer",
+    "meeting-notes": "Meeting notes",
     "other": "Other",
 }
 

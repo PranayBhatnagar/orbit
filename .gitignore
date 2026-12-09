@@ -47,3 +47,8 @@ apps/apps/
 
 # Scratch scripts with hardcoded AWS keys. Keep out of the repo.
 apps/aws_test*.py
+
+# Local agent tooling (per-machine, not part of Orbit)
+.claude/
+.agents/
+skills-lock.json

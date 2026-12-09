@@ -1,0 +1,282 @@
+/* Orbit Markdown to PDF: document styles.
+   Shared by the live preview (inside Orbit) and the headless-Chrome print page, so the
+   PDF matches what you see. Everything is scoped to .mdp-doc. */
+
+.mdp-doc {
+  --mdp-fs: 14.5px;
+  --mdp-lh: 1.65;
+  --body-font: 'Lato', 'Noto Sans', 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --head-font: var(--body-font);
+  --mono-font: 'JetBrains Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --ink: #1f2328;
+  --ink-2: #4b5563;
+  --muted: #6b7280;
+  --accent: #4f46e5;
+  --rule: #e5e7eb;
+  --code-bg: #f6f8fa;
+  --quote-bar: #c7d2fe;
+  --table-head: #f3f4f6;
+  --table-stripe: #fafafa;
+  --h1-size: 2em;
+  --h2-size: 1.5em;
+  --h3-size: 1.22em;
+
+  color: var(--ink);
+  background: #fff;
+  font-family: var(--body-font);
+  font-size: var(--mdp-fs);
+  line-height: var(--mdp-lh);
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+}
+.mdp-doc > :first-child { margin-top: 0 !important; }
+.mdp-doc > :last-child { margin-bottom: 0 !important; }
+
+/* ── Headings ── */
+.mdp-doc h1, .mdp-doc h2, .mdp-doc h3, .mdp-doc h4, .mdp-doc h5, .mdp-doc h6 {
+  font-family: var(--head-font);
+  color: var(--ink);
+  line-height: 1.25;
+  font-weight: 700;
+  margin: 1.6em 0 0.6em;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.mdp-doc h1 { font-size: var(--h1-size); letter-spacing: -0.01em; }
+.mdp-doc h2 { font-size: var(--h2-size); padding-bottom: 0.25em; border-bottom: 1px solid var(--rule); }
+.mdp-doc h3 { font-size: var(--h3-size); }
+.mdp-doc h4 { font-size: 1.05em; }
+.mdp-doc h5 { font-size: 0.95em; }
+.mdp-doc h6 { font-size: 0.9em; color: var(--muted); }
+
+/* ── Text ── */
+.mdp-doc p, .mdp-doc ul, .mdp-doc ol, .mdp-doc dl, .mdp-doc table, .mdp-doc pre,
+.mdp-doc blockquote, .mdp-doc figure, .mdp-doc .mdp-callout, .mdp-doc .mdp-mermaid, .mdp-doc .mdp-math-block {
+  margin: 0 0 1em;
+}
+.mdp-doc p { orphans: 3; widows: 3; }
+.mdp-doc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.mdp-doc strong { font-weight: 700; }
+.mdp-doc del { color: var(--muted); }
+.mdp-doc mark { background: #fef08a; padding: 0 0.15em; border-radius: 2px; }
+.mdp-doc sup, .mdp-doc sub { line-height: 0; }
+.mdp-doc hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
+.mdp-doc img { max-width: 100%; height: auto; border-radius: 4px; break-inside: avoid; }
+.mdp-doc kbd {
+  font-family: var(--mono-font); font-size: 0.82em; padding: 0.1em 0.45em;
+  border: 1px solid #d1d5db; border-bottom-width: 2px; border-radius: 4px; background: #f9fafb;
+}
+
+/* ── Lists ── */
+.mdp-doc ul, .mdp-doc ol { padding-left: 1.6em; }
+.mdp-doc li { margin: 0.2em 0; }
+.mdp-doc li > p { margin: 0.3em 0; }
+.mdp-doc li > ul, .mdp-doc li > ol { margin: 0.2em 0; }
+.mdp-doc li.task-item { list-style: none; position: relative; }
+.mdp-doc li.task-item > .task-box {
+  position: absolute; left: -1.45em; top: 0.3em;
+  width: 0.95em; height: 0.95em; border: 1.5px solid #9ca3af; border-radius: 3px; background: #fff;
+}
+.mdp-doc li.task-item.done > .task-box { background: var(--accent); border-color: var(--accent); }
+.mdp-doc li.task-item.done > .task-box::after {
+  content: ''; position: absolute; left: 0.28em; top: 0.08em; width: 0.25em; height: 0.5em;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.mdp-doc li.task-item.done { color: var(--muted); }
+
+/* ── Quotes and callouts ── */
+.mdp-doc blockquote {
+  padding: 0.1em 1em; color: var(--ink-2);
+  border-left: 3px solid var(--quote-bar);
+}
+.mdp-doc blockquote > :last-child { margin-bottom: 0; }
+.mdp-doc .mdp-callout {
+  --c: #3b82f6;
+  padding: 0.7em 1em; border-left: 3px solid var(--c); border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--c) 7%, #fff); color: var(--ink);
+  break-inside: avoid;
+}
+.mdp-doc .mdp-callout > :last-child { margin-bottom: 0; }
+.mdp-doc .mdp-callout-title {
+  display: flex; align-items: center; gap: 0.4em; margin-bottom: 0.3em;
+  font-weight: 700; font-size: 0.9em; color: var(--c); text-transform: none;
+}
+.mdp-doc .mdp-callout-title svg { width: 1em; height: 1em; flex: none; }
+.mdp-doc .mdp-callout.note { --c: #2563eb; }
+.mdp-doc .mdp-callout.tip { --c: #059669; }
+.mdp-doc .mdp-callout.important { --c: #7c3aed; }
+.mdp-doc .mdp-callout.warning { --c: #d97706; }
+.mdp-doc .mdp-callout.caution { --c: #dc2626; }
+
+/* ── Code ── */
+.mdp-doc code {
+  font-family: var(--mono-font); font-size: 0.86em;
+  background: var(--code-bg); padding: 0.12em 0.38em; border-radius: 4px;
+}
+.mdp-doc pre {
+  position: relative;
+  background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 0.9em 1.1em; overflow-x: auto; line-height: 1.5;
+  /* Wrap long lines so nothing is cut off at the page edge. */
+  white-space: pre-wrap; word-break: break-word;
+}
+.mdp-doc pre code { background: none; padding: 0; font-size: 0.84em; white-space: inherit; }
+.mdp-doc pre[data-lang]::before {
+  content: attr(data-lang); position: absolute; top: 0.45em; right: 0.8em;
+  font-family: var(--body-font); font-size: 0.68em; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted);
+}
+.mdp-doc .hljs { background: transparent; color: inherit; padding: 0; }
+
+/* ── Tables ── */
+.mdp-doc table { border-collapse: collapse; width: 100%; font-size: 0.94em; }
+.mdp-doc thead { display: table-header-group; } /* repeat header row on every page */
+.mdp-doc tr { break-inside: avoid; }
+.mdp-doc th, .mdp-doc td { border: 1px solid var(--rule); padding: 0.45em 0.75em; text-align: left; vertical-align: top; }
+.mdp-doc th { background: var(--table-head); font-weight: 700; }
+.mdp-doc tbody tr:nth-child(even) { background: var(--table-stripe); }
+
+/* ── Footnotes ── */
+.mdp-doc .footnotes { font-size: 0.86em; color: var(--ink-2); }
+.mdp-doc .footnotes-sep { margin: 2.2em 0 1em; width: 30%; }
+.mdp-doc .footnote-ref a, .mdp-doc .footnote-backref { border: 0; }
+
+/* ── Maths and diagrams ── */
+.mdp-doc .mdp-math-block { text-align: center; overflow-x: auto; break-inside: avoid; }
+.mdp-doc .katex { font-size: 1.08em; }
+.mdp-doc .mdp-math-error { color: #dc2626; font-family: var(--mono-font); font-size: 0.85em; white-space: pre-wrap; }
+.mdp-doc .mdp-mermaid { text-align: center; break-inside: avoid; }
+.mdp-doc .mdp-mermaid svg { max-width: 100%; height: auto; }
+.mdp-doc .mdp-mermaid.pending { color: var(--muted); font-size: 0.85em; font-style: italic; }
+
+/* ── Cover page and table of contents ── */
+.mdp-doc .mdp-cover {
+  min-height: 70vh; display: flex; flex-direction: column; justify-content: center;
+  padding: 2em 0; border-bottom: 0;
+}
+.mdp-doc .mdp-cover .mdp-cover-kicker {
+  font-size: 0.8em; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); font-weight: 700;
+}
+.mdp-doc .mdp-cover h1.mdp-cover-title {
+  font-size: 2.8em; margin: 0.35em 0 0.2em; border: 0; line-height: 1.1;
+}
+.mdp-doc .mdp-cover .mdp-cover-sub { font-size: 1.25em; color: var(--ink-2); margin: 0 0 2em; }
+.mdp-doc .mdp-cover .mdp-cover-meta { color: var(--muted); font-size: 0.95em; border-top: 2px solid var(--accent); padding-top: 0.8em; width: 60%; }
+/* On paper, push the title down about a third of the page without risking a spill-over page. */
+.mdp-print .mdp-doc .mdp-cover { min-height: 0; padding: 30% 0 0; justify-content: flex-start; }
+.mdp-doc .mdp-toc { break-inside: avoid; }
+.mdp-doc .mdp-toc h2 { border: 0; }
+.mdp-doc .mdp-toc ol { list-style: none; padding-left: 0; margin: 0; }
+.mdp-doc .mdp-toc ol ol { padding-left: 1.3em; }
+.mdp-doc .mdp-toc li { margin: 0.25em 0; }
+.mdp-doc .mdp-toc a { color: var(--ink); border: 0; display: flex; gap: 0.5em; }
+.mdp-doc .mdp-toc a::after { content: ''; flex: 1; border-bottom: 1px dotted #cbd5e1; margin-bottom: 0.35em; order: 1; }
+.mdp-doc .mdp-toc .lvl-1 > a { font-weight: 700; }
+
+/* ── Page breaks ── */
+.mdp-doc .mdp-pagebreak { break-after: page; page-break-after: always; height: 0; }
+.mdp-doc .mdp-cover, .mdp-doc .mdp-toc.break-after { break-after: page; page-break-after: always; }
+/* In the on-screen preview, show where the pages split. */
+.mdp-preview .mdp-doc .mdp-pagebreak { height: 1px; margin: 2em 0; position: relative; border-top: 1px dashed #cbd5e1; }
+.mdp-preview .mdp-doc .mdp-cover, .mdp-preview .mdp-doc .mdp-toc.break-after { position: relative; padding-bottom: 2.4em; border-bottom: 1px dashed #cbd5e1; margin-bottom: 2em; }
+.mdp-preview .mdp-doc .mdp-pagebreak::after,
+.mdp-preview .mdp-doc .mdp-cover::after,
+.mdp-preview .mdp-doc .mdp-toc.break-after::after {
+  content: 'page break'; position: absolute; left: 50%; transform: translate(-50%, -50%); background: #fff; padding: 0 8px;
+  font: 700 9px/1 'Noto Sans', sans-serif; letter-spacing: 0.15em; text-transform: uppercase; color: #94a3b8;
+}
+.mdp-preview .mdp-doc .mdp-pagebreak::after { top: 0; }
+.mdp-preview .mdp-doc .mdp-cover::after, .mdp-preview .mdp-doc .mdp-toc.break-after::after { bottom: -1px; transform: translate(-50%, 50%); }
+
+/* ── Themes ── */
+
+/* Orbit: clean modern sans with an indigo accent (default). */
+.mdp-doc.theme-orbit h1 { color: #111827; }
+.mdp-doc.theme-orbit h2 { border-bottom-color: #e0e7ff; }
+.mdp-doc.theme-orbit h3 { color: #3730a3; }
+
+/* GitHub: the familiar README look. */
+.mdp-doc.theme-github {
+  --body-font: -apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  --accent: #0969da; --quote-bar: #d0d7de; --rule: #d0d7de; --table-head: #f6f8fa; --table-stripe: #f6f8fa;
+}
+.mdp-doc.theme-github h1 { padding-bottom: 0.3em; border-bottom: 1px solid var(--rule); font-weight: 600; }
+.mdp-doc.theme-github h2 { font-weight: 600; }
+.mdp-doc.theme-github a { border: 0; }
+.mdp-doc.theme-github a:hover { text-decoration: underline; }
+
+/* Academic: LaTeX-style paper. Serif, justified, centred title. */
+.mdp-doc.theme-academic {
+  --body-font: 'Latin Modern Roman', 'CMU Serif', 'Computer Modern', 'Charter', 'Bitstream Charter', Georgia, serif;
+  --head-font: var(--body-font);
+  --accent: #1e3a8a; --quote-bar: #cbd5e1; --code-bg: #f8fafc; --table-head: transparent; --table-stripe: transparent;
+  --h1-size: 1.75em; --h2-size: 1.3em; --h3-size: 1.1em;
+  text-align: justify; hyphens: auto;
+}
+.mdp-doc.theme-academic h1 { text-align: center; font-weight: 700; margin-bottom: 1em; }
+.mdp-doc.theme-academic h2 { border: 0; padding: 0; }
+.mdp-doc.theme-academic h3 { font-style: italic; font-weight: 600; }
+.mdp-doc.theme-academic table { border-top: 1.5px solid #111; border-bottom: 1.5px solid #111; }
+.mdp-doc.theme-academic th { border: 0; border-bottom: 1px solid #111; }
+.mdp-doc.theme-academic td { border: 0; }
+.mdp-doc.theme-academic a { border: 0; }
+.mdp-doc.theme-academic blockquote { border-left: 0; padding: 0 2.5em; font-style: italic; }
+.mdp-doc.theme-academic pre, .mdp-doc.theme-academic td, .mdp-doc.theme-academic th { text-align: left; }
+.mdp-doc.theme-academic .mdp-cover { text-align: center; align-items: center; }
+.mdp-doc.theme-academic .mdp-cover .mdp-cover-meta { border-top-color: #111; }
+
+/* Editorial: magazine feel. Charter body, heavy sans headings, drop of colour. */
+.mdp-doc.theme-editorial {
+  --body-font: 'Charter', 'Bitstream Charter', 'Gentium Book Basic', Georgia, serif;
+  --head-font: 'Lato', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+  --accent: #b91c1c; --quote-bar: #b91c1c;
+  --h1-size: 2.3em;
+}
+.mdp-doc.theme-editorial h1 { font-weight: 900; letter-spacing: -0.02em; }
+.mdp-doc.theme-editorial h2 { border: 0; font-weight: 900; text-transform: uppercase; font-size: 1.05em; letter-spacing: 0.12em; color: var(--accent); }
+.mdp-doc.theme-editorial h3 { font-weight: 800; }
+.mdp-doc.theme-editorial blockquote { font-size: 1.15em; font-style: italic; color: #374151; border-left-width: 4px; }
+.mdp-doc.theme-editorial > p:first-of-type::first-letter {
+  float: left; font-size: 3.4em; line-height: 0.85; padding: 0.05em 0.08em 0 0; color: var(--accent); font-weight: 700;
+}
+
+/* Technical: spec-sheet look with monospace headings and a teal accent. */
+.mdp-doc.theme-technical {
+  --body-font: 'Noto Sans', 'Inter', 'Segoe UI', Arial, sans-serif;
+  --head-font: var(--mono-font);
+  --accent: #0f766e; --quote-bar: #5eead4; --code-bg: #f1f5f9; --table-head: #ecfeff;
+  --h1-size: 1.8em; --h2-size: 1.3em; --h3-size: 1.08em;
+}
+.mdp-doc.theme-technical h1, .mdp-doc.theme-technical h2, .mdp-doc.theme-technical h3 { font-weight: 700; letter-spacing: -0.02em; }
+.mdp-doc.theme-technical h2 { border-bottom: 2px solid var(--accent); }
+.mdp-doc.theme-technical h2::before { content: '## '; color: var(--accent); opacity: 0.55; }
+.mdp-doc.theme-technical h3::before { content: '### '; color: var(--accent); opacity: 0.55; }
+.mdp-doc.theme-technical pre { border-left: 3px solid var(--accent); border-radius: 4px; }
+
+/* Nord: cool, calm palette. */
+.mdp-doc.theme-nord {
+  --body-font: 'Noto Sans', 'Lato', 'Segoe UI', Arial, sans-serif;
+  --ink: #2e3440; --ink-2: #4c566a; --muted: #6b7385;
+  --accent: #5e81ac; --rule: #d8dee9; --code-bg: #eceff4; --quote-bar: #88c0d0; --table-head: #e5e9f0; --table-stripe: #f6f7fa;
+}
+.mdp-doc.theme-nord h1 { color: #2e3440; }
+.mdp-doc.theme-nord h2 { color: #3b4252; border-bottom-color: #88c0d0; }
+.mdp-doc.theme-nord h3 { color: #5e81ac; }
+
+/* ── Options ── */
+.mdp-doc.numbered-headings { counter-reset: h2; }
+.mdp-doc.numbered-headings h2:not(.mdp-toc-title) { counter-increment: h2; counter-reset: h3; }
+.mdp-doc.numbered-headings h3 { counter-increment: h3; }
+.mdp-doc.numbered-headings h2:not(.mdp-toc-title)::before { content: counter(h2) '. '; }
+.mdp-doc.numbered-headings h3::before { content: counter(h2) '.' counter(h3) ' '; }
+.mdp-doc.numbered-headings.theme-technical h2:not(.mdp-toc-title)::before { content: counter(h2) '. '; }
+.mdp-doc.numbered-headings.theme-technical h3::before { content: counter(h2) '.' counter(h3) ' '; }
+.mdp-doc.h1-new-page h1:not(:first-child):not(.mdp-cover-title) { break-before: page; page-break-before: always; }
+
+/* ── Print shell ── */
+.mdp-print .mdp-doc a[href^="http"]::after { content: none; }
+.mdp-print .mdp-doc pre, .mdp-print .mdp-doc blockquote { break-inside: auto; }

@@ -47,7 +47,7 @@ _RESPONSE_SCHEMA = {
             "type": "STRING",
             "description": (
                 "A specific product/project/repo name explicitly mentioned in the text "
-                "(e.g. 'QuoteSmart'), if any. Empty string if none is mentioned — never guess one."
+                "(e.g. 'Atlas'), if any. Empty string if none is mentioned — never guess one."
             ),
         },
         "clarifications": {

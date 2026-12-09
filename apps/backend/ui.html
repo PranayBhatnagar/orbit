@@ -1181,6 +1181,8 @@ html[data-mode="home"] .ob-modeseg button.sel{background:rgba(139,92,246,0.22);c
 .ob-modeseg button:disabled:hover{color:var(--muted)}
 </style>
 <link rel="stylesheet" href="/ui/static/upskill.css"/>
+<link rel="stylesheet" href="/ui/static/md2pdf.css"/>
+<link rel="stylesheet" href="/ui/static/tools.css"/>
 </head>
 <body>
 <div class="app">
@@ -1238,6 +1240,17 @@ html[data-mode="home"] .ob-modeseg button.sel{background:rgba(139,92,246,0.22);c
       <span class="ob-dock-tip">Upskill</span>
     </div>
   </div>
+  <div class="dock-group" data-cat="tools">
+    <div class="nav-item dock-cat" tabindex="0" role="button" aria-haspopup="menu" aria-label="Tools" onclick="showTab('md2pdf')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    </div>
+    <div class="dock-fly" role="menu"><div class="dock-fly-title">Tools</div>
+      <div class="dock-fly-item" tabindex="0" role="menuitem" data-tab="md2pdf" onclick="event.stopPropagation();showTab('md2pdf')"><svg class="dock-fly-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span>Markdown to PDF</span></div>
+      <div class="dock-fly-item" tabindex="0" role="menuitem" data-tab="prreview" onclick="event.stopPropagation();showTab('prreview')"><svg class="dock-fly-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/><polyline points="16 4 13 6 16 8"/></svg><span>PR Reviewer</span></div>
+      <div class="dock-fly-item" tabindex="0" role="menuitem" data-tab="meetings" onclick="event.stopPropagation();showTab('meetings')"><svg class="dock-fly-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Meeting Notes</span></div>
+      <div class="dock-fly-item" tabindex="0" role="menuitem" data-tab="apirunner" onclick="event.stopPropagation();showTab('apirunner')"><svg class="dock-fly-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>API Runner</span></div>
+    </div>
+  </div>
   <div class="dock-group solo" data-cat="system">
     <div class="nav-item dock-cat" data-tab="settings" tabindex="0" role="button" aria-label="Settings" onclick="showTab('settings')">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1286,7 +1299,7 @@ html[data-mode="home"] .ob-modeseg button.sel{background:rgba(139,92,246,0.22);c
     <div class="card tk-add">
       <div class="tk-add-bar">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
-        <input id="ai-text" placeholder="Describe a task, e.g. Fix the QuoteSmart extraction bug by 4pm tomorrow, high priority, about an hour" onkeydown="if(event.key==='Enter')parseAiTask()"/>
+        <input id="ai-text" placeholder="Describe a task, e.g. Fix the login timeout bug by 4pm tomorrow, high priority, about an hour" onkeydown="if(event.key==='Enter')parseAiTask()"/>
         <button class="btn btn-primary" id="ai-parse-btn" onclick="parseAiTask()">Add with AI</button>
         <button class="btn btn-ghost" id="tk-manual-btn" onclick="tkToggleManual()">Manual</button>
       </div>
@@ -1753,6 +1766,12 @@ html[data-mode="home"] .ob-modeseg button.sel{background:rgba(139,92,246,0.22);c
   <!-- Upskill Challenge (rendered by /ui/static/upskill.js) -->
   <div class="tab" id="tab-upskill"></div>
 
+  <!-- Tools > Markdown to PDF (built by static/md2pdf.js) -->
+  <div class="tab" id="tab-md2pdf"></div>
+  <div class="tab" id="tab-prreview"></div>
+  <div class="tab" id="tab-meetings"></div>
+  <div class="tab" id="tab-apirunner"></div>
+
 </main>
 </div>
 <div id="toast"></div>
@@ -1939,6 +1958,10 @@ function runTabLoader(name) {
   if (name === 'settings')  setSettingsPane(_settingsPane)
   if (name === 'dashboard') loadDashboard()
   if (name === 'upskill')   window.loadUpskill && window.loadUpskill()
+  if (name === 'md2pdf')    window.loadMd2pdf && window.loadMd2pdf()
+  if (name === 'prreview')  window.loadPrReview && window.loadPrReview()
+  if (name === 'meetings')  window.loadMeetings && window.loadMeetings()
+  if (name === 'apirunner') window.loadApiRunner && window.loadApiRunner()
 }
 
 function showTab(name) {
@@ -4890,6 +4913,11 @@ try {
 </script>
 <script src="/ui/static/upskill.js"></script>
 <script src="/ui/static/voice.js"></script>
+<script src="/ui/static/md2pdf.js"></script>
+<script src="/ui/static/tools-common.js"></script>
+<script src="/ui/static/pr-review.js"></script>
+<script src="/ui/static/meetings.js"></script>
+<script src="/ui/static/api-runner.js"></script>
 <script>
 // Safety net: Orbit does not use em dashes. Text that arrives from data (third-party notifications,
 // curriculum documents) is shown with a plain hyphen instead. Form fields and user-typed text are left alone.

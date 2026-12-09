@@ -276,6 +276,31 @@ CREATE TABLE IF NOT EXISTS up_capstone_items (
 CREATE TABLE IF NOT EXISTS up_capstone_milestones (
     day_no INTEGER PRIMARY KEY, label TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
     url TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', done_at TEXT);
+
+-- ═════════════════ Tools (additive only) ═════════════════
+-- PR Reviewer: one row per review (result and stats are JSON)
+CREATE TABLE IF NOT EXISTS tool_pr_reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, project TEXT NOT NULL DEFAULT '', repo_path TEXT NOT NULL,
+    mode TEXT NOT NULL, base TEXT NOT NULL DEFAULT '', head TEXT NOT NULL DEFAULT '',
+    verdict TEXT NOT NULL DEFAULT '', risk TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '',
+    result TEXT NOT NULL DEFAULT '{}', stats TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL);
+-- Meeting Notes: the raw notes plus the structured result (JSON)
+CREATE TABLE IF NOT EXISTS tool_meetings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL DEFAULT '', meeting_date TEXT NOT NULL DEFAULT '',
+    project TEXT NOT NULL DEFAULT '', attendees TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '',
+    result TEXT NOT NULL DEFAULT '{}', source TEXT NOT NULL DEFAULT '', created_at REAL NOT NULL, updated_at REAL NOT NULL);
+-- API Runner: collections, saved requests, environments and send history
+CREATE TABLE IF NOT EXISTS api_collections (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, sort INTEGER NOT NULL DEFAULT 0, created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS api_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, collection_id INTEGER REFERENCES api_collections(id),
+    name TEXT NOT NULL DEFAULT 'New request', spec TEXT NOT NULL DEFAULT '{}', sort INTEGER NOT NULL DEFAULT 0,
+    created_at REAL NOT NULL, updated_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS api_envs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, vars TEXT NOT NULL DEFAULT '[]', created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS api_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, method TEXT NOT NULL, url TEXT NOT NULL, status INTEGER,
+    ms INTEGER, size INTEGER, spec TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL);
 """
 
 
