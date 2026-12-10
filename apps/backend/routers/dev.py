@@ -7,7 +7,7 @@ router = APIRouter(prefix="/dev", tags=["dev"])
 
 _SAMPLES: dict[str, list[NotificationPayload]] = {
     "high": [
-        NotificationPayload(title="Meeting in 15 mins", body="Slide Review with Geetha", priority=Priority.high),
+        NotificationPayload(title="Meeting in 15 mins", body="Slide Review with Jordan", priority=Priority.high),
         NotificationPayload(title="Action Required", body="PR is blocked on your review", priority=Priority.high),
         NotificationPayload(title="P0 Alert", body="API latency spike detected in prod", priority=Priority.high),
     ],

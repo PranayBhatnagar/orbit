@@ -17,7 +17,7 @@ import urllib.request
 BASE = "http://localhost:8765"
 
 SAMPLES = {
-    "high":   {"title": "Meeting in 15 mins",    "body": "Slide Review with Geetha",     "priority": "high"},
+    "high":   {"title": "Meeting in 15 mins",    "body": "Slide Review with Jordan",     "priority": "high"},
     "medium": {"title": "PR Review Requested",   "body": "vigilant-platform / main",     "priority": "medium"},
     "low":    {"title": "Reminder",              "body": "Stand up and stretch",          "priority": "low"},
 }

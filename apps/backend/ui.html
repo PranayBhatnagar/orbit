@@ -2414,9 +2414,9 @@ function onProjectSelectChange(selectId, inputId) {
 
 // Matches an AI-suggested project name against the known list. Exact, then
 // full substring either direction, then a shared-distinctive-word fallback -
-// so "Takeoff Project" from free-text parsing still resolves to the real
-// "Clopay Takeoff" project instead of silently becoming a near-duplicate
-// (those two strings share only the word "takeoff", not a substring relation).
+// so "Atlas Project" from free-text parsing still resolves to the real
+// "Atlas API" project instead of silently becoming a near-duplicate
+// (those two strings share only the word "atlas", not a substring relation).
 const PROJECT_MATCH_STOPWORDS = new Set(['project','projects','task','tasks','the','app','repo','repository','application','system'])
 function _projectWords(s) {
   return s.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !PROJECT_MATCH_STOPWORDS.has(w))
