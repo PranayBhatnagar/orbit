@@ -12,7 +12,7 @@ _SAMPLES: dict[str, list[NotificationPayload]] = {
         NotificationPayload(title="P0 Alert", body="API latency spike detected in prod", priority=Priority.high),
     ],
     "medium": [
-        NotificationPayload(title="PR Review Requested", body="vigilant-platform / main", priority=Priority.medium),
+        NotificationPayload(title="PR Review Requested", body="atlas-api / main", priority=Priority.medium),
         NotificationPayload(title="Build Complete", body="deploy/production succeeded ✓", priority=Priority.medium),
         NotificationPayload(title="New Comment", body="@priya left a comment on your PR", priority=Priority.medium),
     ],
